@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PMCSF v17.5 流式增量引擎 (Open-Source Edition)
+PMCSF v17.5 流式增量引擎 (Open-Source Edition - 实时爬虫 + 本地双模版)
 ========================================================================
+- 🕸️ 内置多板块并发/防封实时采集器 (Playwright + Stealth + 静态资源阻断)
+- 🔄 智能双模数据源 (auto 模式：盘中实时抓取，休市/低样本自动回退本地样本)
 - 🛡️ 跨日变量 Φ 分母奇点修复（几何范数 + tanh 软饱和）
 - 📊 GARCH 动态均值校准（EMA 自适应基线 + 平稳性约束）
 - 🔍 置信度交叉校验（情绪向量尖锐度物理核验）
 - ⚖️ 因果耦合权重归一化（样本频次开方缩放）
-- 🔄 支持跨日情绪基线缓存（日级别 EMA 持久化）
 - ✨ 增强 LLM 输出容错（智能 JSON 修复 + 尾部逗号/非法值清理）
 - 🚀 三级容灾链路：DeepSeek -> 阿里千问 (Qwen) -> 本地 Ollama
-- 📂 开箱即用适配器：内置 FileDataLoader 与环境变量目录解耦
 ========================================================================
 """
 
@@ -27,6 +27,13 @@ from datetime import datetime, timedelta
 from collections import defaultdict, deque
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
+
+try:
+    from playwright.sync_api import sync_playwright
+    from playwright_stealth import Stealth
+    PLAYWRIGHT_AVAILABLE = True
+except ImportError:
+    PLAYWRIGHT_AVAILABLE = False
 
 os.environ["TZ"] = "Asia/Shanghai"
 try:
@@ -76,6 +83,15 @@ LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "gemma4:E4B-Q8")
 # 可选：飞书机器人告警 Webhook（留空则自动禁用推送）
 FEISHU_WEBHOOK_URL = os.getenv("FEISHU_WEBHOOK_URL", "")
 
+# 数据源模式：
+# - auto : 优先实时抓取；若未装浏览器或非交易时段帖子不足5条，自动回退读取本地样本（推荐）
+# - live : 强制仅使用实时爬虫抓取
+# - file : 强制仅读取本地样本文件（离线回测/快速调试）
+DATA_SOURCE = os.getenv("PMCSF_DATA_SOURCE", "auto").strip().lower()
+
+# 默认开启严格 A 股交易锚点过滤；设为 0 可用于 24 小时全天候压测
+STRICT_MARKET_HOURS = os.getenv("PMCSF_STRICT_MARKET_HOURS", "1") == "1"
+
 # 数据目录解耦（默认存放在当前项目目录下的 ./pmcsf_data）
 BASE_DATA_DIR = os.getenv("PMCSF_DATA_DIR", "./pmcsf_data")
 SPACE_DIR = os.path.join(BASE_DATA_DIR, "work_space")
@@ -89,7 +105,7 @@ GARCH_CONFIG_FILE = os.path.join(SPACE_DIR, "garch_params.json")
 for d in [SPACE_DIR, LOAD_DIR]:
     os.makedirs(d, exist_ok=True)
 
-# 交易时段路由表
+# A 股盘中 30 分钟离散时间锚点及 GARCH 跨期方差权重映射（收盘隔夜窗口权重 2.0）
 SCHEDULE_ROUTER = {
     "0900": {"period": "0930", "type": "NON_TRADING", "period_weight": 1.0},
     "0930": {"period": "1000", "type": "TRADING_PERIOD", "period_weight": 1.0},
@@ -656,11 +672,9 @@ def safe_float(val, default=0.5):
     if isinstance(val, str):
         val_clean = val.strip().lower()
         mapping = {
-            # 时效性 Tm 语义映射 (短线/日内偏小，中长线偏大)
             "short-term": 0.2, "short_term": 0.2, "short": 0.2, "超短": 0.1, "短线": 0.2,
             "medium-term": 0.5, "mid-term": 0.5, "medium": 0.5, "中线": 0.5, "中长期": 0.6,
             "long-term": 0.8, "long_term": 0.8, "long": 0.8, "长线": 0.8,
-            # 常见程度映射
             "very low": 0.1, "low": 0.3, "medium": 0.5, "high": 0.7, "very high": 0.9,
             "极低": 0.1, "低": 0.3, "中": 0.5, "高": 0.7, "极高": 0.9,
         }
@@ -705,14 +719,122 @@ def release_lock():
 
 
 # ==============================================================================
-# 📂 数据输入适配器 (开源版默认 FileDataLoader，支持 JSON/TXT 与内置冷启动样本)
+# 🕸️ 实时爬虫模块 (Playwright + Stealth + 静态资源阻断提速)
+# ==============================================================================
+class DataScraper:
+    """东方财富股吧多指数/核心板块实时讨论采集器"""
+
+    def __init__(self):
+        # 覆盖大盘、上证、深证、创业板、恒生科技、科创50等核心情绪风向标板块
+        self.boards = [
+            "gssz", "zssh000001", "zssz399001", "zssz399006",
+            "zshkhstech", "ufsgxcn", "zsgjndx", "cjpl", "zssh000688",
+        ]
+        self.spam = ["加微", "进群", "关注公众号", "老师带单", "内部资料", "免费领取", "点击链接", "涨停密码", "必涨", "翻倍", "裙", "👗", "代客理财"]
+        self.useless = ["转发", "图片", "[图片]", "无内容", "空", "111", "测试"]
+
+    def is_valid_post(self, title):
+        if title in self.useless or len(title.strip()) < 3 or re.match(r"^[\W_]+$", title):
+            return False
+        for kw in self.spam:
+            if kw in title:
+                return False
+        return True
+
+    def scrape_recent(self, mins_ago=15):
+        if not PLAYWRIGHT_AVAILABLE:
+            print("⚠️ 未检测到 playwright / playwright-stealth 库，跳过实时网页抓取。")
+            return "", 0
+
+        now = datetime.now()
+        start_ts = int((now - timedelta(minutes=mins_ago)).timestamp())
+        end_ts = int(now.timestamp())
+        grouped_posts = defaultdict(list)
+        seen_titles = set()
+        total_cleaned = 0
+
+        print("🚀 启动 Playwright 无头浏览器进行实时舆情采集...")
+
+        with Stealth().use_sync(sync_playwright()) as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(
+                viewport={"width": 1920, "height": 1080},
+                user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+            )
+            page = context.new_page()
+            # 拦截图片、字体与 CSS 渲染，大幅提升采集吞吐效率
+            page.route("**/*.{png,jpg,jpeg,gif,svg,css,woff,woff2}", lambda route: route.abort())
+
+            for board_code in self.boards:
+                for page_num in range(1, 6):
+                    cache_buster = int(time.time() * 1000)
+                    url = f"https://guba.eastmoney.com/list,{board_code},f_{page_num}.html?_={cache_buster}"
+
+                    try:
+                        page.goto(url, wait_until="domcontentloaded", timeout=12000)
+                        html_content = page.content()
+                        match = re.search(r"var article_list\s*=\s*({.*?});", html_content, re.DOTALL)
+
+                        if not match:
+                            continue
+
+                        post_list = json.loads(match.group(1)).get("re", [])
+                        if not post_list:
+                            break
+
+                        for post in post_list:
+                            title = post.get("post_title", "").strip()
+                            ptime = post.get("post_display_time") or post.get("post_publish_time", "")
+                            if not ptime:
+                                continue
+
+                            if len(ptime) < 15:
+                                post_month = int(ptime.split("-")[0])
+                                if now.month == 1 and post_month == 12:
+                                    ptime = f"{now.year - 1}-{ptime}"
+                                else:
+                                    ptime = f"{now.year}-{ptime}"
+
+                            try:
+                                pts = int(datetime.strptime(ptime, "%Y-%m-%d %H:%M:%S").timestamp())
+                            except Exception:
+                                continue
+
+                            if start_ts <= pts <= end_ts:
+                                if self.is_valid_post(title) and title not in seen_titles:
+                                    seen_titles.add(title)
+                                    valid_date = datetime.fromtimestamp(pts).strftime("%Y-%m-%d")
+                                    grouped_posts[valid_date].append(f"- {title}")
+                                    total_cleaned += 1
+                                    print(f" 🎯 [捕获活跃帖] {title[:18]}...")
+
+                        # 礼貌随机延迟，降低触发高频风控概率
+                        time.sleep(random.uniform(0.25, 0.6))
+                    except Exception:
+                        print(f"[{board_code}] 第{page_num}页请求异常: 超时或网络波动。")
+                        break
+
+            browser.close()
+
+        raw_text_block = ""
+        for date in sorted(grouped_posts.keys(), reverse=True):
+            raw_text_block += f"日期：{date}\n"
+            for post in grouped_posts[date]:
+                raw_text_block += f"{post}\n"
+            raw_text_block += "\n"
+
+        return raw_text_block, total_cleaned
+
+
+# ==============================================================================
+# 📂 本地数据输入适配器 (非交易时段自动兜底 / 离线回测加载器)
 # ==============================================================================
 class FileDataLoader:
     """
-    开源标准输入适配器：
-    - 优先读取本地 sample_comments.json（支持字符串列表或 {"comments": [...]} 格式）
+    本地数据适配器：
+    - 优先读取 sample_comments.json（支持字符串列表或 {"comments": [...]} 格式）
     - 若目标文件为 .txt，按行读取非空评论
-    - 若外部文件尚未创建，自动回退至内置演示样本，确保克隆后零依赖即可跑通全流程
+    - 若外部文件未找到，回退至内置演示样本，保障任何时段测试都能跑通全流程
     """
 
     DEFAULT_DEMO_COMMENTS = [
@@ -741,10 +863,10 @@ class FileDataLoader:
                 return False
         return True
 
-    def load_recent(self, mins_ago=15):
+    def load_recent(self):
         comments = []
         if os.path.exists(self.file_path):
-            print(f"📂 从本地文件加载评论切片: {self.file_path}")
+            print(f"📂 从本地样本文件加载评论切片: {self.file_path}")
             try:
                 if self.file_path.endswith(".json"):
                     with open(self.file_path, "r", encoding="utf-8") as f:
@@ -1369,15 +1491,12 @@ def compute_incremental_crossday(current_metrics, state, current_ts):
     f = current_metrics["five_d"]
     epsilon = 0.05
 
-    # 1. 动量计算平滑
     raw_momentum = (2.0 * f["I"]) / (max(f["Tm"], 0.05))
     direction = 1.0 if raw_momentum >= 0 else -1.0
     v_N = direction * math.sqrt(abs(raw_momentum))
 
-    # 2. 空间尺度 R_N 使用几何范数（抗零性更强）
     R_N = math.sqrt(f["C"] ** 2 + f["Sc"] ** 2 + epsilon)
 
-    # 3. tanh 软饱和，将 x_N 严格限制在 [-5.0, 5.0]
     x_N_raw = v_N / R_N
     x_N = 5.0 * math.tanh(x_N_raw / 5.0)
 
@@ -1540,21 +1659,33 @@ def _execute_cycle_core(time_slot):
         scrape_window = min(max(int(delta_minutes), 5), 120)
     else:
         scrape_window = 30
-    print(f"📡 采样时间窗: {scrape_window} 分钟")
+    print(f"📡 采样时间窗: {scrape_window} 分钟 | 数据源模式: {DATA_SOURCE}")
 
-    # 1. 加载本地数据切片
-    loader = FileDataLoader(file_path=SAMPLE_DATA_FILE)
-    raw_text, count = loader.load_recent(mins_ago=scrape_window)
-    if count < 3:
-        print(f"⚠️ 有效样本不足 ({count} 条)，跳过本次推演。")
-        send_feishu_alert("低样本警告", f"{time_slot} 仅加载 {count} 条")
-        return
+    # 1. 双模数据获取（实时抓取 + 本地样本自动兜底）
+    raw_text, count = "", 0
+    if DATA_SOURCE in ["live", "auto"]:
+        scraper = DataScraper()
+        raw_text, count = scraper.scrape_recent(mins_ago=scrape_window)
+
+    if count < 5:
+        if DATA_SOURCE == "live":
+            print(f"⚠️ 实时帖子不足 ({count} 条)，跳过本次推演。")
+            send_feishu_alert("低样本警告", f"{time_slot} 仅抓取 {count} 条")
+            return
+        else:
+            if DATA_SOURCE == "auto":
+                print(f"ℹ️ 实时抓取样本不足 ({count} 条，可能处于非交易时段)，自动切换读取本地样本文件...")
+            loader = FileDataLoader(file_path=SAMPLE_DATA_FILE)
+            raw_text, count = loader.load_recent()
+            if count < 3:
+                print(f"⚠️ 本地样本亦不足 ({count} 条)，跳过本次推演。")
+                return
 
     # 2. 归档纯言论底稿
     text_log_path = os.path.join(SPACE_DIR, f"纯言论底稿_{today_str}.txt")
     with open(text_log_path, "a", encoding="utf-8") as f:
         f.write(f"\n{'=' * 20} 锚点: {time_slot} {'=' * 20}\n{raw_text}\n")
-    print(f"📄 纯言论底稿已保存 -> {text_log_path}")
+    print(f"📄 纯言论底稿已保存 ({count} 条) -> {text_log_path}")
 
     # 3. 调用三轨高可用 LLM 进行行为金融学逆向标注
     commander = LLMCommander()
@@ -1690,7 +1821,7 @@ def execute_cycle(time_slot):
 def scheduled_job():
     now = datetime.now()
     cur = now.strftime("%H%M")
-    if cur in SCHEDULE_ROUTER:
+    if not STRICT_MARKET_HOURS or cur in SCHEDULE_ROUTER:
         execute_cycle(cur)
 
 
@@ -1712,7 +1843,7 @@ def main():
         misfire_grace_time=60,
     )
 
-    print("⏳ [点火完毕] 进入定时锚点监听模式（使用 `python pmcsf_engine.py --once` 可进行单次测试）...")
+    print("⏳ [点火完毕] 进入定时锚点监听模式（使用 `python3 pmcsf_engine.py --once` 可进行单次测试）...")
     scheduler.start()
 
 
