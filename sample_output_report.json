@@ -1,0 +1,584 @@
+{
+  "report_metadata": {
+    "report_id": "GEQE_2026-11-23_1500",
+    "timestamp_utc": "2026-11-23T15:00:00Z",
+    "model_version": "GEQE_v2.3_Standardized",
+    "calibration_notes": "Initial aggregation leaned too bearish because of abundant '诱多' comments, but holistic review also showed relief at ending an 8-day decline and strong small-cap/robot rebound. Adjusted overall_sentiment_index from -0.20 to -0.12 to reflect the mixed relief-skepticism reality."
+  },
+  "ambiguity_flags": [
+    {
+      "type_enum": "AMBIGUITY_IRONY",
+      "type_display": "Irony",
+      "text_snippet": "热烈祝贺上证8连阳！牛牛牛！能发不？",
+      "rationale": "The context is an 8-day decline followed by a weak red close, so '8连阳' and '牛牛牛' are semantically opposite to the factual market backdrop, indicating irony."
+    },
+    {
+      "type_enum": "AMBIGUITY_IRONY",
+      "type_display": "Irony",
+      "text_snippet": "这盘控的。。。暴涨0.04%",
+      "rationale": "'暴涨' literally means a surge, while 0.04% is a negligible move. The mismatch between exaggerated wording and tiny magnitude signals sarcasm."
+    },
+    {
+      "type_enum": "AMBIGUITY_IRONY",
+      "type_display": "Irony",
+      "text_snippet": "怒涨一个点",
+      "rationale": "'怒涨' usually implies a strong rally, but a one-point gain is modest. The phrase carries mocking frustration rather than genuine excitement."
+    }
+  ],
+  "market_sentiment_summary": {
+    "overall_sentiment_index": -0.12,
+    "dominant_emotions": {
+      "uncertainty": 0.44,
+      "fear": 0.33,
+      "disgust": 0.29,
+      "regret": 0.25
+    },
+    "cognitive_profile": {
+      "intensity": 0.62,
+      "temporality": 0.71,
+      "certainty": 0.58,
+      "scope": 0.49,
+      "agency": 0.41
+    },
+    "segregated_sentiment": {
+      "novice": {
+        "overall_sentiment_index": -0.18,
+        "dominant_emotions": {
+          "uncertainty": 0.55,
+          "fear": 0.48,
+          "regret": 0.35
+        },
+        "cognitive_profile": {
+          "certainty": 0.63,
+          "temporality": 0.78,
+          "agency": 0.27
+        }
+      },
+      "veteran": {
+        "overall_sentiment_index": -0.05,
+        "dominant_emotions": {
+          "uncertainty": 0.36,
+          "disgust": 0.31,
+          "anticipation": 0.28
+        },
+        "cognitive_profile": {
+          "certainty": 0.56,
+          "temporality": 0.64,
+          "agency": 0.69
+        }
+      }
+    }
+  },
+  "narrative_dynamics": [
+    {
+      "topic": "超跌反弹与一日游质疑",
+      "concentration": 0.3,
+      "semantic_momentum": 0.22,
+      "sentiment_profile": {
+        "joy": 0.12,
+        "sadness": 0.25,
+        "fear": 0.3,
+        "anticipation": 0.22,
+        "certainty": 0.38,
+        "uncertainty": 0.55,
+        "fomo": 0.12,
+        "greed": 0.08,
+        "regret": 0.2
+      }
+    },
+    {
+      "topic": "尾盘拉银行护盘与诱多",
+      "concentration": 0.22,
+      "semantic_momentum": -0.28,
+      "sentiment_profile": {
+        "disgust": 0.45,
+        "anger": 0.35,
+        "trust": -0.4,
+        "uncertainty": 0.4,
+        "certainty": 0.42,
+        "fear": 0.25
+      }
+    },
+    {
+      "topic": "机器人、AI与科技硬件领涨",
+      "concentration": 0.18,
+      "semantic_momentum": 0.72,
+      "sentiment_profile": {
+        "joy": 0.45,
+        "anticipation": 0.62,
+        "greed": 0.38,
+        "fomo": 0.35,
+        "certainty": 0.45,
+        "trust": 0.3,
+        "fear": 0.08
+      }
+    },
+    {
+      "topic": "八连阴后的回本焦虑与情绪修复",
+      "concentration": 0.16,
+      "semantic_momentum": 0.05,
+      "sentiment_profile": {
+        "sadness": 0.5,
+        "regret": 0.55,
+        "fear": 0.35,
+        "joy": 0.18,
+        "uncertainty": 0.42
+      }
+    },
+    {
+      "topic": "量化、做空与制度性抱怨",
+      "concentration": 0.12,
+      "semantic_momentum": -0.18,
+      "sentiment_profile": {
+        "anger": 0.55,
+        "disgust": 0.5,
+        "trust": -0.45,
+        "uncertainty": 0.3,
+        "certainty": 0.35
+      }
+    }
+  ],
+  "key_causal_links": [
+    {
+      "cause": "缩量反弹、量能不足",
+      "effect": "反弹难以持续，明天还得跌/诱多",
+      "frequency_percent": 35.0,
+      "attribution_locus_enum": "LOCUS_EXTERNAL",
+      "average_coupling_score": 0.85,
+      "representative_rationale": "散户将缩量视为缺乏增量资金的证据，并据此推断反弹不可持续，属于对外部市场量能的直接归因。",
+      "average_detailed_scores": {
+        "relevance": 0.92,
+        "directness": 0.84,
+        "generality": 0.78
+      }
+    },
+    {
+      "cause": "尾盘拉银行、证券等权重护盘",
+      "effect": "指数翻红但个股体感差/诱多",
+      "frequency_percent": 28.0,
+      "attribution_locus_enum": "LOCUS_EXTERNAL",
+      "average_coupling_score": 0.82,
+      "representative_rationale": "评论普遍把尾盘权重拉升理解为护盘或出货手法，进而质疑指数红盘的真实性。",
+      "average_detailed_scores": {
+        "relevance": 0.88,
+        "directness": 0.82,
+        "generality": 0.72
+      }
+    },
+    {
+      "cause": "美股纳指期货与科技股夜盘走强",
+      "effect": "创业板、机器人、AI硬件反弹",
+      "frequency_percent": 22.0,
+      "attribution_locus_enum": "LOCUS_EXTERNAL",
+      "average_coupling_score": 0.8,
+      "representative_rationale": "多条评论将A股科技成长板块的反弹与美股科技股及纳指期货走强直接联系，形成外部映射逻辑。",
+      "average_detailed_scores": {
+        "relevance": 0.85,
+        "directness": 0.8,
+        "generality": 0.7
+      }
+    }
+  ],
+  "diagnosed_biases": [
+    {
+      "bias_enum": "BIAS_RECENCY",
+      "bias_display": "近期偏见 (Recency Bias)",
+      "rationale": "大量评论基于当天反弹或最近一两天的走势直接推断次日方向，缺乏更长周期框架，例如将单日翻红外推为继续反弹或立即补跌。",
+      "evidence": [
+        "今天不跑，明天全部闷杀",
+        "明天必跌，后天必跌，大后天必跌",
+        "今天追的，做好明天吃面的准备。"
+      ]
+    },
+    {
+      "bias_enum": "BIAS_LOSS_AVERSION",
+      "bias_display": "损失厌恶 (Loss Aversion)",
+      "rationale": "评论中回本、少亏、解套、割肉等表达密集，且对亏损的痛苦强度明显高于对盈利的喜悦，显示亏损规避主导决策心理。",
+      "evidence": [
+        "一个礼拜亏了28个点，今天回两个！好厉害",
+        "周五-5个点，今天才回2个点。仓位都没变，太扯了唉",
+        "亏麻了，8连阴，明天就练成"
+      ]
+    },
+    {
+      "bias_enum": "BIAS_OVERCONFIDENCE",
+      "bias_display": "过度自信 (Overconfidence)",
+      "rationale": "存在大量确定性极高、缺乏充分论据的短期预测和满仓式表达，如连续'必跌'、全仓赌明天、满仓满融抄底。",
+      "evidence": [
+        "明天必跌，后天必跌，大后天必跌",
+        "全仓赌明天",
+        "主满仓满融干"
+      ]
+    }
+  ],
+  "detailed_thought_token_analysis": [
+    {
+      "token_id": "t001",
+      "source_comment_id": "c001",
+      "source_text_snippet": "短期超跌，不代表真正的底部到了，要看清楚趋势的力量，这里没有增量资金进场，即使有",
+      "persona_enum": "PERSONA_VETERAN",
+      "persona_display": "veteran",
+      "thought_token_type_enum": "TOKEN_TYPE_JUD",
+      "thought_token_type_display": "JUD",
+      "thought_token": "短期超跌不代表真正的底部，趋势力量与无增量资金",
+      "confidence_score": 0.94,
+      "sentiment_vector": {
+        "joy": -0.1,
+        "sadness": 0.25,
+        "anger": 0.05,
+        "fear": 0.35,
+        "trust": -0.15,
+        "disgust": 0.1,
+        "surprise": 0.0,
+        "anticipation": 0.05,
+        "intensity": 0.62,
+        "temporality": 0.7,
+        "certainty": 0.72,
+        "scope": 0.65,
+        "agency": 0.58,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.05,
+        "uncertainty": 0.5
+      },
+      "attribution": {
+        "intensity": "短期超跌",
+        "temporality": "短期",
+        "certainty": "不代表真正的底部"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t002",
+      "source_comment_id": "c002",
+      "source_text_snippet": "空仓的尾盘可逢低少量进场，明天大盘还要大涨",
+      "persona_enum": "PERSONA_VETERAN",
+      "persona_display": "veteran",
+      "thought_token_type_enum": "TOKEN_TYPE_PRED",
+      "thought_token_type_display": "PRED",
+      "thought_token": "明天大盘还要大涨",
+      "confidence_score": 0.9,
+      "sentiment_vector": {
+        "joy": 0.55,
+        "sadness": 0.0,
+        "anger": 0.0,
+        "fear": 0.05,
+        "trust": 0.35,
+        "disgust": 0.0,
+        "surprise": 0.1,
+        "anticipation": 0.72,
+        "intensity": 0.7,
+        "temporality": 0.75,
+        "certainty": 0.82,
+        "scope": 0.55,
+        "agency": 0.6,
+        "greed": 0.35,
+        "fomo": 0.3,
+        "regret": 0.0,
+        "uncertainty": 0.15
+      },
+      "attribution": {
+        "anticipation": "大涨",
+        "intensity": "大涨",
+        "temporality": "明天",
+        "certainty": "还要大涨"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t003",
+      "source_comment_id": "c003",
+      "source_text_snippet": "跌了那么多天，拉了一天就大奇迹日了。真是记吃不记打呀。",
+      "persona_enum": "PERSONA_VETERAN",
+      "persona_display": "veteran",
+      "thought_token_type_enum": "TOKEN_TYPE_JUD",
+      "thought_token_type_display": "JUD",
+      "thought_token": "拉一天就大奇迹日，记吃不记打",
+      "confidence_score": 0.93,
+      "sentiment_vector": {
+        "joy": -0.15,
+        "sadness": 0.3,
+        "anger": 0.35,
+        "fear": 0.2,
+        "trust": -0.25,
+        "disgust": 0.62,
+        "surprise": 0.25,
+        "anticipation": 0.0,
+        "intensity": 0.65,
+        "temporality": 0.55,
+        "certainty": 0.6,
+        "scope": 0.5,
+        "agency": 0.45,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.1,
+        "uncertainty": 0.38
+      },
+      "attribution": {
+        "disgust": "记吃不记打",
+        "intensity": "拉了一天就大奇迹日",
+        "certainty": "记吃不记打"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t004",
+      "source_comment_id": "c004",
+      "source_text_snippet": "模拟盘亏钱感悟，心态比技术难练模拟盘收益率-8.80%，复盘发现很多亏损是忍不住",
+      "persona_enum": "PERSONA_VETERAN",
+      "persona_display": "veteran",
+      "thought_token_type_enum": "TOKEN_TYPE_REA",
+      "thought_token_type_display": "REA",
+      "thought_token": "心态比技术难练，亏损常因忍不住",
+      "confidence_score": 0.95,
+      "sentiment_vector": {
+        "joy": 0.0,
+        "sadness": 0.58,
+        "anger": 0.1,
+        "fear": 0.25,
+        "trust": 0.1,
+        "disgust": 0.15,
+        "surprise": 0.0,
+        "anticipation": 0.0,
+        "intensity": 0.68,
+        "temporality": 0.45,
+        "certainty": 0.65,
+        "scope": 0.6,
+        "agency": 0.55,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.72,
+        "uncertainty": 0.3
+      },
+      "attribution": {
+        "sadness": "亏钱感悟",
+        "intensity": "忍不住",
+        "certainty": "复盘发现",
+        "regret": "很多亏损是忍不住"
+      },
+      "tags": [
+        "TAG_METACOGNITION"
+      ]
+    },
+    {
+      "token_id": "t005",
+      "source_comment_id": "c005",
+      "source_text_snippet": "亏麻了，8连阴，明天就练成",
+      "persona_enum": "PERSONA_NOVICE",
+      "persona_display": "novice",
+      "thought_token_type_enum": "TOKEN_TYPE_EMO",
+      "thought_token_type_display": "EMO",
+      "thought_token": "亏麻了，8连阴",
+      "confidence_score": 0.96,
+      "sentiment_vector": {
+        "joy": -0.2,
+        "sadness": 0.88,
+        "anger": 0.45,
+        "fear": 0.55,
+        "trust": -0.2,
+        "disgust": 0.35,
+        "surprise": 0.0,
+        "anticipation": 0.0,
+        "intensity": 0.85,
+        "temporality": 0.65,
+        "certainty": 0.62,
+        "scope": 0.4,
+        "agency": 0.2,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.35,
+        "uncertainty": 0.45
+      },
+      "attribution": {
+        "sadness": "亏麻了",
+        "intensity": "亏麻了"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t006",
+      "source_comment_id": "c006",
+      "source_text_snippet": "明天必跌，后天必跌，大后天必跌",
+      "persona_enum": "PERSONA_NOVICE",
+      "persona_display": "novice",
+      "thought_token_type_enum": "TOKEN_TYPE_PRED",
+      "thought_token_type_display": "PRED",
+      "thought_token": "明天必跌，后天必跌，大后天必跌",
+      "confidence_score": 0.95,
+      "sentiment_vector": {
+        "joy": -0.1,
+        "sadness": 0.35,
+        "anger": 0.25,
+        "fear": 0.62,
+        "trust": -0.3,
+        "disgust": 0.2,
+        "surprise": 0.0,
+        "anticipation": -0.2,
+        "intensity": 0.72,
+        "temporality": 0.8,
+        "certainty": 0.95,
+        "scope": 0.45,
+        "agency": 0.15,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.1,
+        "uncertainty": 0.2
+      },
+      "attribution": {
+        "fear": "必跌",
+        "intensity": "必跌",
+        "temporality": "明天",
+        "certainty": "必跌"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t007",
+      "source_comment_id": "c007",
+      "source_text_snippet": "在情绪刚崩溃的时候让你看到了希望，多说明天再微红一天，接着搞你。",
+      "persona_enum": "PERSONA_VETERAN",
+      "persona_display": "veteran",
+      "thought_token_type_enum": "TOKEN_TYPE_JUD",
+      "thought_token_type_display": "JUD",
+      "thought_token": "情绪崩溃时给希望，明天微红后再套人",
+      "confidence_score": 0.9,
+      "sentiment_vector": {
+        "joy": -0.1,
+        "sadness": 0.25,
+        "anger": 0.4,
+        "fear": 0.58,
+        "trust": -0.45,
+        "disgust": 0.65,
+        "surprise": 0.0,
+        "anticipation": -0.1,
+        "intensity": 0.7,
+        "temporality": 0.65,
+        "certainty": 0.62,
+        "scope": 0.58,
+        "agency": 0.4,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.15,
+        "uncertainty": 0.55
+      },
+      "attribution": {
+        "fear": "情绪刚崩溃",
+        "disgust": "接着搞你",
+        "intensity": "情绪刚崩溃",
+        "certainty": "多说明天"
+      },
+      "tags": [
+        "TAG_METACOGNITION"
+      ]
+    },
+    {
+      "token_id": "t008",
+      "source_comment_id": "c008",
+      "source_text_snippet": "今天机构疯狂吸筹，机器人主线确立",
+      "persona_enum": "PERSONA_VETERAN",
+      "persona_display": "veteran",
+      "thought_token_type_enum": "TOKEN_TYPE_JUD",
+      "thought_token_type_display": "JUD",
+      "thought_token": "机构吸筹，机器人主线确立",
+      "confidence_score": 0.92,
+      "sentiment_vector": {
+        "joy": 0.55,
+        "sadness": 0.0,
+        "anger": 0.0,
+        "fear": 0.08,
+        "trust": 0.48,
+        "disgust": 0.0,
+        "surprise": 0.15,
+        "anticipation": 0.68,
+        "intensity": 0.68,
+        "temporality": 0.55,
+        "certainty": 0.7,
+        "scope": 0.6,
+        "agency": 0.45,
+        "greed": 0.35,
+        "fomo": 0.25,
+        "regret": 0.0,
+        "uncertainty": 0.2
+      },
+      "attribution": {
+        "anticipation": "机器人主线确立",
+        "intensity": "疯狂吸筹",
+        "certainty": "主线确立"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t009",
+      "source_comment_id": "c009",
+      "source_text_snippet": "抄底！！！！满仓满融干",
+      "persona_enum": "PERSONA_NOVICE",
+      "persona_display": "novice",
+      "thought_token_type_enum": "TOKEN_TYPE_ACT",
+      "thought_token_type_display": "ACT",
+      "thought_token": "满仓满融抄底",
+      "confidence_score": 0.97,
+      "sentiment_vector": {
+        "joy": 0.35,
+        "sadness": 0.0,
+        "anger": 0.0,
+        "fear": 0.25,
+        "trust": 0.2,
+        "disgust": 0.0,
+        "surprise": 0.0,
+        "anticipation": 0.8,
+        "intensity": 0.9,
+        "temporality": 0.85,
+        "certainty": 0.55,
+        "scope": 0.35,
+        "agency": 0.45,
+        "greed": 0.85,
+        "fomo": 0.78,
+        "regret": 0.0,
+        "uncertainty": 0.3
+      },
+      "attribution": {
+        "anticipation": "满仓满融干",
+        "intensity": "满仓满融干",
+        "greed": "满仓满融干",
+        "fomo": "抄底"
+      },
+      "tags": []
+    },
+    {
+      "token_id": "t010",
+      "source_comment_id": "c010",
+      "source_text_snippet": "我真的怕了",
+      "persona_enum": "PERSONA_NOVICE",
+      "persona_display": "novice",
+      "thought_token_type_enum": "TOKEN_TYPE_EMO",
+      "thought_token_type_display": "EMO",
+      "thought_token": "我真的怕了",
+      "confidence_score": 0.96,
+      "sentiment_vector": {
+        "joy": -0.15,
+        "sadness": 0.45,
+        "anger": 0.05,
+        "fear": 0.92,
+        "trust": -0.2,
+        "disgust": 0.15,
+        "surprise": 0.0,
+        "anticipation": -0.1,
+        "intensity": 0.8,
+        "temporality": 0.55,
+        "certainty": 0.55,
+        "scope": 0.3,
+        "agency": 0.1,
+        "greed": 0.0,
+        "fomo": 0.0,
+        "regret": 0.2,
+        "uncertainty": 0.75
+      },
+      "attribution": {
+        "fear": "怕了",
+        "intensity": "我真的怕了",
+        "uncertainty": "怕了"
+      },
+      "tags": []
+    }
+  ]
+}
